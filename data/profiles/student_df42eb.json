@@ -1,0 +1,108 @@
+{
+    "is_onboarded": true,
+    "student_name": "rr",
+    "college_name": "B.Tech CSE Core",
+    "minimum_criteria": 80,
+    "day_timings": {
+        "Monday": "08:30 AM - 02:30 PM",
+        "Tuesday": "08:30 AM - 03:30 PM",
+        "Wednesday": "08:30 AM - 03:30 PM",
+        "Thursday": "08:30 AM - 03:30 PM",
+        "Friday": "08:30 AM - 12:45 PM"
+    },
+    "timetable": [
+        [
+            "Python PROGRAMMING",
+            "Python PROGRAMMING",
+            "Recess",
+            "LADC",
+            "EC",
+            "Lunch Recess",
+            "UC (Online)",
+            "Class Dismissed"
+        ],
+        [
+            "YOGA",
+            "YOGA",
+            "Recess",
+            "EC PRACTICAL",
+            "EC PRACTICAL",
+            "Lunch Recess",
+            "UC (Online)",
+            "UC (Online)"
+        ],
+        [
+            "IIM",
+            "IIM",
+            "Recess",
+            "LADC",
+            "EM",
+            "Lunch Recess",
+            "Python PROGRAMMING",
+            "Python PROGRAMMING"
+        ],
+        [
+            "EM PRACTICAL",
+            "EM PRACTICAL",
+            "Recess",
+            "LADC",
+            "EM",
+            "Lunch Recess",
+            "Self-Learning",
+            "Self-Learning"
+        ],
+        [
+            "EM",
+            "EC",
+            "Recess",
+            "AEC",
+            "LADC",
+            "Lunch Recess",
+            "Class Dismissed",
+            "Class Dismissed"
+        ]
+    ],
+    "days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+    ],
+    "periods": [
+        "Period 1\n08:30-09:30",
+        "Period 2\n09:30-10:30",
+        "Recess\n10:30-10:45",
+        "Period 3\n10:45-11:45",
+        "Period 4\n11:45-12:45",
+        "Lunch Recess\n12:45-01:30",
+        "Period 5\n01:30-02:30",
+        "Period 6\n02:30-03:30"
+    ],
+    "subjects": {
+        "Mathematics / LADC": {
+            "attended": 18,
+            "total": 20,
+            "is_lab": false,
+            "target": 80,
+            "color": "#E07A5F"
+        },
+        "Python Programming": {
+            "attended": 22,
+            "total": 24,
+            "is_lab": true,
+            "target": 80,
+            "color": "#DDA15E"
+        }
+    },
+    "daily_logs": [],
+    "holidays": [
+        {
+            "date": "2026-11-24",
+            "day": "Tuesday",
+            "type": "Sick Leave",
+            "reason": "Illness",
+            "classes_missed": []
+        }
+    ]
+}

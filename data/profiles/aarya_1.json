@@ -1,0 +1,229 @@
+{
+    "is_onboarded": true,
+    "student_name": "Aarya",
+    "college_name": "MIT-WPU (B.Tech CSE Core - Div 5)",
+    "minimum_criteria": 80,
+    "day_timings": {
+        "Monday": "08:30 AM - 02:30 PM",
+        "Tuesday": "08:30 AM - 03:30 PM",
+        "Wednesday": "08:30 AM - 03:30 PM",
+        "Thursday": "08:30 AM - 03:30 PM",
+        "Friday": "08:30 AM - 12:45 PM"
+    },
+    "timetable": [
+        [
+            "EM",
+            "Python PROGRAMMING",
+            "Recess",
+            "LADC",
+            "EC",
+            "Lunch Recess",
+            "UC (Online)",
+            "Class Dismissed"
+        ],
+        [
+            "YOGA",
+            "YOGA",
+            "Recess",
+            "EC PRACTICAL",
+            "EC PRACTICAL",
+            "Lunch Recess",
+            "UC (Online)",
+            "UC (Online)"
+        ],
+        [
+            "IIM",
+            "IIM",
+            "Recess",
+            "LADC",
+            "EM",
+            "Lunch Recess",
+            "Python PROGRAMMING",
+            "Python PROGRAMMING"
+        ],
+        [
+            "EM PRACTICAL",
+            "EM PRACTICAL",
+            "Recess",
+            "LADC",
+            "EM",
+            "Lunch Recess",
+            "Self-Learning",
+            "Self-Learning"
+        ],
+        [
+            "EM",
+            "EC",
+            "Recess",
+            "AEC",
+            "LADC",
+            "Lunch Recess",
+            "Class Dismissed",
+            "Class Dismissed"
+        ]
+    ],
+    "days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+    ],
+    "periods": [
+        "Period 108:30-09:30",
+        "Period 209:30-10:30",
+        "Recess10:30-10:45",
+        "Period 310:45-11:45",
+        "Period 411:45-12:45",
+        "Lunch Recess12:45-01:30",
+        "Period 501:30-02:30",
+        "Period 602:30-03:30"
+    ],
+    "subjects": {
+        "LADC": {
+            "attended": 2,
+            "total": 2,
+            "is_lab": false,
+            "target": 80,
+            "color": "#E07A5F"
+        },
+        "EM": {
+            "attended": 2,
+            "total": 2,
+            "is_lab": false,
+            "target": 80,
+            "color": "#DDA15E"
+        },
+        "Python PROGRAMMING": {
+            "attended": 6,
+            "total": 8,
+            "is_lab": true,
+            "target": 80,
+            "color": "#BC6C25"
+        },
+        "EC": {
+            "attended": 0,
+            "total": 0,
+            "is_lab": false,
+            "target": 80,
+            "color": "#606C38"
+        },
+        "IIM": {
+            "attended": 8,
+            "total": 8,
+            "is_lab": true,
+            "target": 80,
+            "color": "#8C5E58"
+        },
+        "EC PRACTICAL": {
+            "attended": 0,
+            "total": 0,
+            "is_lab": true,
+            "target": 80,
+            "color": "#A98467"
+        },
+        "EM PRACTICAL": {
+            "attended": 0,
+            "total": 0,
+            "is_lab": true,
+            "target": 80,
+            "color": "#6B705C"
+        },
+        "AEC": {
+            "attended": 0,
+            "total": 0,
+            "is_lab": false,
+            "target": 80,
+            "color": "#C25E3E"
+        },
+        "YOGA": {
+            "attended": 0,
+            "total": 0,
+            "is_lab": true,
+            "target": 80,
+            "color": "#D97706"
+        }
+    },
+    "daily_logs": [
+        {
+            "date": "2026-11-18",
+            "day": "Wednesday",
+            "classes": [
+                {
+                    "subject": "IIM",
+                    "status": "attended"
+                },
+                {
+                    "subject": "IIM",
+                    "status": "attended"
+                },
+                {
+                    "subject": "LADC",
+                    "status": "attended"
+                },
+                {
+                    "subject": "EM",
+                    "status": "attended"
+                },
+                {
+                    "subject": "Python PROGRAMMING",
+                    "status": "attended"
+                },
+                {
+                    "subject": "Python PROGRAMMING",
+                    "status": "missed"
+                }
+            ],
+            "notes": "",
+            "timestamp": "2026-11-18T14:08:43.598921"
+        },
+        {
+            "date": "2026-11-18",
+            "day": "Wednesday",
+            "classes": [
+                {
+                    "subject": "IIM",
+                    "status": "attended"
+                },
+                {
+                    "subject": "IIM",
+                    "status": "attended"
+                },
+                {
+                    "subject": "LADC",
+                    "status": "attended"
+                },
+                {
+                    "subject": "EM",
+                    "status": "attended"
+                },
+                {
+                    "subject": "Python PROGRAMMING",
+                    "status": "attended"
+                },
+                {
+                    "subject": "Python PROGRAMMING",
+                    "status": "attended"
+                }
+            ],
+            "notes": "",
+            "timestamp": "2026-11-18T14:13:53.204879"
+        }
+    ],
+    "holidays": [
+        {
+            "date": "2026-11-18",
+            "day": "Wednesday",
+            "type": "College Holiday",
+            "reason": "HOliday",
+            "classes_missed": []
+        },
+        {
+            "date": "2026-11-24",
+            "day": "Tuesday",
+            "type": "Sick Leave",
+            "reason": "abc",
+            "classes_missed": []
+        }
+    ]
+}

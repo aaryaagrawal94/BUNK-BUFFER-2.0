@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | BunkBuffer {{ summary.overall.target or 80 }}% Optimizer{% endblock %}
+
+{% block content %}
+<!-- Top Warm Hero / Vital Stats with Live Clock & Date -->
+<section class="hero-banner">
+    <div class="hero-content">
+        <div class="hero-welcome">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap;">
+                <div style="font-size: 13.5px; font-weight: 700; color: var(--accent-amber); text-transform: uppercase; letter-spacing: 0.8px; display: flex; align-items: center; gap: 6px;">
+                    <i class="fa-regular fa-calendar-days"></i> {{ today.date_str }}
+                </div>
+                <div class="live-clock-pill">
+                    <span class="pulsing-live-dot"></span>
+                    <span id="liveClockText">{{ today.time_str }}</span>
+                </div>
+            </div>
+            <h1>Academic Dashboard &bull; {{ summary.student_name }}</h1>
+            <p>Your {{ summary.overall.target or 80 }}% university attendance safety buffer is actively monitored in real time.</p>
+        </div>
+
+        <div class="hero-stats-group">
+            <!-- Overall Total Percentage Gauge -->
+            <div class="overall-gauge-wrapper" title="Total Overall College Attendance Percentage">
+                <div class="circular-gauge" style="--percent: {{ summary.overall.percentage }};">
+                    <span class="circular-gauge-text">{{ summary.overall.percentage }}%</span>
+                </div>
+                <div>
+                    <div style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px;">
+                        TOTAL ATTENDANCE
+                    </div>
+                    <div style="font-size: 17px; font-weight: 700; color: {% if summary.overall.status == 'Safe' %}var(--status-safe){% else %}var(--status-critical){% endif %};">
+                        {{ summary.overall.status }} Zone
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-pill {% if summary.overall.status == 'Safe' %}safe-pill{% else %}crit-pill{% endif %}">
+                <span class="label">Total Periods Attended</span>
+                <span class="value">{{ summary.overall.total_attended }} / {{ summary.overall.total_conducted }}</span>
+            </div>
+
+            <div class="stat-pill {% if summary.overall.status == 'Safe' %}safe-pill{% else %}crit-pill{% endif %}">
+                <span class="label">{% if summary.overall.status == 'Safe' %}Overall Safe Bunks{% else %}Needed for {{ summary.overall.target or 80 }}%{% endif %}</span>
+                <span class="value" style="color: {% if summary.overall.status == 'Safe' %}var(--status-safe){% else %}var(--status-critical){% endif %};">
+                    {% if summary.overall.status == 'Safe' %}
+                        {{ summary.overall.safe_bunks }} Periods
+                    {% else %}
+                        {{ summary.overall.classes_needed }} Periods
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Grid: Evening Check-In & Advanced Leave Simulator -->
+<div class="dashboard-grid">
+    <!-- Left: Daily Evening Check-In -->
+    <div class="warm-card checkin-card">
+        <div class="card-header">
+            <div>
+                <span class="checkin-tag"><i class="fa-solid fa-bell"></i> Evening Check-In</span>
+                <h2 class="card-title" style="margin-top: 6px;">
+                    What classes did you attempt today?
+                </h2>
+                <div class="card-subtitle">
+                    {{ today.day_name }} Schedule from your 2D Timetable
+                </div>
+            </div>
+            {% if already_checked_in %}
+            <span style="font-size: 12px; background: var(--status-safe-bg); color: var(--status-safe); padding: 4px 10px; border-radius: 99px; font-weight: 700;">
+                <i class="fa-solid fa-circle-check"></i> Logged Today
+            </span>
+            {% endif %}
+        </div>
+
+        {% if today_is_holiday %}
+        <div style="padding: 30px; text-align: center; color: var(--text-secondary);">
+            <i class="fa-solid fa-calendar-check" style="font-size: 32px; color: var(--accent-amber); margin-bottom: 10px;"></i>
+            <p style="font-weight: 600;">Today is marked as a holiday. Attendance will not be added.</p>
+            {% if today_holiday.reason %}<p style="font-size: 13px;">{{ today_holiday.reason }}</p>{% endif %}
+        </div>
+        {% elif today.classes %}
+        <div class="checkin-classes-list">
+            {% for c in today.classes %}
+            <div class="class-checkin-row" data-subject="{{ c.subject }}" data-selected-status="attended">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="class-info-title">{{ c.subject }}</span>
+                        {% if c.is_lab %}
+                        <span style="font-size: 11px; background: #ECF3E4; color: #556B2F; font-weight: 700; padding: 2px 6px; border-radius: 4px;">
+                            🧪 Lab (2 hrs / 2 periods)
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="class-info-period">Period {{ c.period_index + 1 }} &bull; {{ c.duration }}</div>
+                </div>
+
+                <div class="status-toggle-group">
+                    <button type="button" class="toggle-btn active attended" data-status="attended">Attended</button>
+                    <button type="button" class="toggle-btn" data-status="missed">Bunked / Missed</button>
+                    <button type="button" class="toggle-btn" data-status="cancelled">Cancelled</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="form-group" style="margin-top: 14px;">
+            <input type="text" id="dailyNotesInput" placeholder="Optional notes (e.g. proxy signed, lab report submitted, extra period)..." class="form-control" style="font-size: 13.5px;">
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+            <span style="font-size: 12.5px; color: var(--text-muted);">
+                <i class="fa-solid fa-clock"></i> Updates subject & total attendance in real time.
+            </span>
+            <button type="button" id="submitCheckInBtn" class="btn-primary" onclick="submitDailyLog()">
+                <i class="fa-solid fa-paper-plane"></i> Save Today's Log
+            </button>
+        </div>
+        {% else %}
+        <div style="padding: 30px; text-align: center; color: var(--text-secondary);">
+            <i class="fa-solid fa-mug-hot" style="font-size: 32px; color: var(--accent-amber); margin-bottom: 10px;"></i>
+            <p style="font-weight: 600;">No classes scheduled today (Weekend / Holiday)!</p>
+            <p style="font-size: 13px;">Review concepts with the AI Study Mentor or plan your week.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right: Advanced Dual-Mode Leave Simulator -->
+    <div class="warm-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+            <div class="card-header" style="margin-bottom: 14px;">
+                <div>
+                    <h2 class="card-title">
+                        <i class="fa-solid fa-calculator" style="color: var(--accent-amber);"></i> Safe Bunk Simulator
+                    </h2>
+                    <div class="card-subtitle">Calculates both Subject Impact AND Total Overall % Impact</div>
+                </div>
+            </div>
+
+            <!-- Mode Selector Tabs -->
+            <div style="display: flex; gap: 8px; margin-bottom: 16px; background: var(--bg-card-subtle); padding: 4px; border-radius: var(--radius-pill);">
+                <button type="button" id="simModeSubjectBtn" class="toggle-btn active attended" style="flex: 1; padding: 8px;" onclick="switchSimMode('subject')">
+                    <i class="fa-solid fa-book"></i> Particular Subject
+                </button>
+                <button type="button" id="simModeDayBtn" class="toggle-btn" style="flex: 1; padding: 8px;" onclick="switchSimMode('full_day')">
+                    <i class="fa-solid fa-calendar-xmark"></i> Whole Day Leave
+                </button>
+            </div>
+
+            <!-- Mode 1: Single Subject Form -->
+            <div id="simSubjectForm">
+                <div class="form-group">
+                    <label>Select Subject</label>
+                    <select id="simSubjectSelect" class="form-control">
+                        {% for sub, info in summary.subjects.items() %}
+                        <option value="{{ sub }}">
+                            {{ sub }} (Current: {{ info.percentage }}% &bull; {{ info.attended }}/{{ info.total }}{% if info.is_lab %} &bull; 🧪 Lab{% endif %})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Number of Sessions to Skip</label>
+                    <input type="number" id="simMissCount" class="form-control" value="1" min="1" max="10">
+                    <span style="font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 3px;">
+                        *For practical lab subjects, 1 session automatically equals 2 periods (2 hours).
+                    </span>
+                </div>
+            </div>
+
+            <!-- Mode 2: Whole Day Leave Form -->
+            <div id="simDayForm" style="display: none;">
+                <div class="form-group">
+                    <label>Select Day of the Week to Skip</label>
+                    <select id="simDaySelect" class="form-control">
+                        {% for day in days %}
+                        <option value="{{ day }}">{{ day }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div style="font-size: 12.5px; color: var(--text-secondary); background: #FAF3EB; padding: 10px; border-radius: 8px; margin-bottom: 14px; border-left: 3px solid var(--accent-terracotta);">
+                    <i class="fa-solid fa-info-circle"></i> <strong>Whole Day Bunk:</strong> All scheduled periods on this day will be counted as missed. We calculate the drop across every subject and the <strong>Total Attendance Percentage</strong>.
+                </div>
+            </div>
+
+            <button type="button" id="simRunBtn" class="btn-primary" style="width: 100%;">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Run Simulation
+            </button>
+
+            <!-- Dynamic Result Card -->
+            <div id="simResultDisplay" style="display: none;"></div>
+        </div>
+
+        <div style="margin-top: 20px; padding: 12px; background: #FAF3EB; border-radius: var(--radius-md); border-left: 4px solid var(--accent-terracotta);">
+            <div style="font-weight: 700; font-size: 12.5px; color: var(--accent-rust);">
+                <i class="fa-solid fa-shield-halved"></i> {{ summary.overall.target or 80 }}% Rule Safeguard
+            </div>
+            <div style="font-size: 12px; color: var(--text-main); margin-top: 2px;">
+                Total college attendance includes all periods. Missing a whole day impacts your overall % heavily!
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Subject Cards Grid -->
+<section style="margin-bottom: 40px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+        <div>
+            <h2 style="font-size: 20px; font-weight: 700; color: var(--text-main);">
+                <i class="fa-solid fa-book-open" style="color: var(--accent-amber);"></i> Subject Attendance & Buffer Status
+            </h2>
+            <p style="font-size: 13.5px; color: var(--text-secondary);">
+                Shows individual subject percentages and remaining safe bunks before dropping below {{ summary.overall.target or 80 }}%
+            </p>
+        </div>
+    </div>
+
+    <div class="subjects-container">
+        {% for sub, info in summary.subjects.items() %}
+        <div class="subject-item-card">
+            <div class="sub-card-top">
+                <div>
+                    <span class="sub-title">{{ sub }}</span>
+                    <div style="margin-top: 4px;">
+                        {% if info.is_lab %}
+                        <span style="font-size: 11px; background: #ECF3E4; color: #556B2F; font-weight: 700; padding: 2px 6px; border-radius: 4px;">
+                            🧪 Practical Lab (2 hrs)
+                        </span>
+                        {% else %}
+                        <span style="font-size: 11px; background: #F5EFEB; color: #8C5E58; font-weight: 600; padding: 2px 6px; border-radius: 4px;">
+                            📖 Theory (1 hr)
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <span class="sub-pct-badge {% if info.status == 'Safe' %}badge-safe{% else %}badge-crit{% endif %}">
+                    {{ info.percentage }}%
+                </span>
+            </div>
+
+            <div class="sub-bar-wrapper">
+                <div class="sub-bar-fill" style="width: {{ info.percentage }}%; background-color: {% if info.status == 'Safe' %}var(--status-safe){% else %}var(--status-critical){% endif %};"></div>
+            </div>
+
+            <div class="sub-stats-row">
+                <span>Periods: <strong>{{ info.attended }} / {{ info.total }}</strong></span>
+                <span class="bunk-status-text {% if info.status == 'Safe' %}safe{% else %}crit{% endif %}">
+                    {% if info.status == 'Safe' %}
+                        <i class="fa-solid fa-shield"></i> {{ info.safe_bunks }} safe bunks
+                    {% else %}
+                        <i class="fa-solid fa-triangle-exclamation"></i> Need {{ info.classes_needed }}
+                    {% endif %}
+                </span>
+            </div>
+
+            <div style="font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border-warm-light); padding-top: 8px;">
+                {{ info.message }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- 2D Timetable Matrix Grid with Customize Option -->
+<section style="margin-bottom: 40px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
+        <div>
+            <h2 style="font-size: 20px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-table-cells" style="color: var(--accent-terracotta);"></i> Weekly Timetable (2D Matrix)
+            </h2>
+            <p style="font-size: 13.5px; color: var(--text-secondary);">
+                $5 \times 6$ Grid: Mon&ndash;Fri across all 6 lecture slots
+            </p>
+        </div>
+
+        <button type="button" class="btn-primary" style="padding: 8px 18px; font-size: 13.5px;" onclick="openTimetableModal()">
+            <i class="fa-solid fa-pen-to-square"></i> Customize / Edit Timetable
+        </button>
+    </div>
+
+    <div class="timetable-container">
+        <table class="timetable-table">
+            <thead>
+                <tr>
+                    <th style="width: 150px; background: #EDE5D8;">Day &bull; Class Hours</th>
+                    {% for p in periods %}
+                    <th>{{ p }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for day_idx in range(days|length) %}
+                {% set day_nm = days[day_idx] %}
+                <tr>
+                    <td class="day-header-cell" style="padding: 10px 8px;">
+                        <div style="font-weight: 700; font-size: 14px;">{{ day_nm }}</div>
+                        <div style="font-size: 11px; font-weight: 600; color: {% if '03:30' in summary.day_timings.get(day_nm, '') %}#16A34A{% else %}var(--accent-terracotta){% endif %}; margin-top: 3px;">
+                            ⏰ {{ summary.day_timings.get(day_nm, '08:30 AM - 12:45 PM') }}
+                        </div>
+                    </td>
+                    {% for slot in timetable[day_idx] %}
+                    <td>
+                        <span class="slot-chip {% if 'Break' in slot or 'Free' in slot or 'Sports' in slot or 'Dismissed' in slot %}break{% endif %}" {% if 'Dismissed' in slot %}style="opacity: 0.6; font-size: 11px; background: #F0EDE8;"{% endif %}>
+                            {% if 'Dismissed' in slot %}🚫 Dismissed{% else %}{{ slot }}{% endif %}
+                        </span>
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Timetable Customization Modal -->
+<div id="timetableModal" class="modal-backdrop hidden">
+    <div class="modal-content" style="max-width: 960px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div>
+                <h3 style="font-size: 20px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-table-list" style="color: var(--accent-amber);"></i> 
+                    Edit Your Weekly Timetable & Daily Hours
+                </h3>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">
+                    Customize what time classes run for each day (e.g. Wednesday runs till 03:30 PM, others till 12:45 PM).
+                </p>
+            </div>
+            <button type="button" style="border: none; background: transparent; font-size: 18px; cursor: pointer; color: var(--text-muted);" onclick="closeTimetableModal()">✕</button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+            <div style="font-size: 12.5px; color: var(--text-secondary);">
+                💡 <strong>Tip:</strong> Set each day's hours on the left. Pick your subjects from dropdowns or select <em>🚫 Class Dismissed</em> for periods after your day ends.
+            </div>
+            <button type="button" class="btn-outline" style="font-size: 12px; padding: 4px 12px; border-radius: 8px; cursor: pointer;" onclick="applyPresetTimings('830')">
+                <i class="fa-solid fa-clock"></i> Preset: Mon&ndash;Fri 12:45 PM &bull; Wed 03:30 PM
+            </button>
+        </div>
+
+        <div style="overflow-x: auto; margin-bottom: 20px;">
+            <table class="timetable-table" style="font-size: 12.5px;" id="editableTimetableGrid">
+                <thead>
+                    <tr>
+                        <th style="width: 140px; background: #EDE5D8;">Day &bull; Timing</th>
+                        {% for p in periods %}
+                        <th style="padding: 6px 6px;">
+                            <input type="text" class="form-control edit-period-header-input" 
+                                   value="{{ p }}" 
+                                   title="Click to edit timing label"
+                                   style="padding: 4px; font-size: 11px; text-align: center; min-width: 115px; font-weight: 700; background: #FFFDF9; border: 1.5px solid #DFD5C7;">
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for day_idx in range(days|length) %}
+                    {% set day_nm = days[day_idx] %}
+                    <tr data-day-index="{{ day_idx }}">
+                        <td class="day-header-cell" style="padding: 8px 6px;">
+                            <div style="font-weight: 700; font-size: 13px;">{{ day_nm }}</div>
+                            <input type="text" class="form-control edit-day-timing-input" 
+                                   data-day="{{ day_nm }}" 
+                                   value="{{ summary.day_timings.get(day_nm, '08:30 AM - 12:45 PM') }}" 
+                                   placeholder="08:30 AM - 12:45 PM"
+                                   title="Edit active class hours for {{ day_nm }}"
+                                   style="font-size: 10.5px; padding: 3px 4px; text-align: center; width: 130px; margin-top: 4px; font-weight: 600; background: #FFFDF9;">
+                        </td>
+                        {% for slot_idx in range(timetable[day_idx]|length) %}
+                        {% set current_val = timetable[day_idx][slot_idx] %}
+                        <td>
+                            <select class="form-control edit-slot-select" 
+                                    data-day="{{ day_idx }}" 
+                                    data-slot="{{ slot_idx }}" 
+                                    style="padding: 5px 6px; font-size: 11.5px; min-width: 125px; border-radius: 8px; font-weight: 500;">
+                                <optgroup label="Registered Subjects">
+                                    {% for s_name in summary.subjects.keys() %}
+                                    <option value="{{ s_name }}" {% if current_val == s_name %}selected{% endif %}>{{ s_name }}</option>
+                                    {% endfor %}
+                                </optgroup>
+                                <optgroup label="Dismissal & Breaks">
+                                    <option value="Class Dismissed" {% if current_val == 'Class Dismissed' or current_val == 'Dismissed' %}selected{% endif %}>🚫 Class Dismissed</option>
+                                    <option value="Tea Break" {% if current_val == 'Tea Break' %}selected{% endif %}>☕ Tea Break</option>
+                                    <option value="Lunch Break" {% if current_val == 'Lunch Break' %}selected{% endif %}>🥪 Lunch Break</option>
+                                    <option value="Break" {% if current_val == 'Break' %}selected{% endif %}>☕ Break</option>
+                                </optgroup>
+                                <optgroup label="Other Activities">
+                                    <option value="Free Slot" {% if current_val == 'Free Slot' %}selected{% endif %}>Free Slot</option>
+                                    <option value="Library" {% if current_val == 'Library' %}selected{% endif %}>📚 Library</option>
+                                    <option value="Sports" {% if current_val == 'Sports' %}selected{% endif %}>🏃 Sports</option>
+                                    <option value="Mentor Hour" {% if current_val == 'Mentor Hour' %}selected{% endif %}>Mentor Hour</option>
+                                </optgroup>
+                                {% if current_val and current_val not in summary.subjects.keys() and current_val not in ['Tea Break', 'Lunch Break', 'Break', 'Free Slot', 'Library', 'Sports', 'Mentor Hour', 'Class Dismissed'] %}
+                                <option value="{{ current_val }}" selected>{{ current_val }}</option>
+                                {% endif %}
+                            </select>
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px;">
+            <button type="button" class="nav-btn btn-outline" onclick="closeTimetableModal()">Cancel</button>
+            <button type="button" class="btn-primary" onclick="saveCustomTimetable()">
+                <i class="fa-solid fa-floppy-disk"></i> Save Timetable & Daily Hours
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

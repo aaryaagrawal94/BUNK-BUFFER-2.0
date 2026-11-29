@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BunkBuffer | Smart Academic & Attendance Buffer{% endblock %}</title>
+    <!-- Warm Nature Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20260920c">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+     <!-- Navigation Header -->
+        <header class="navbar">
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <a href="{{ url_for('index') }}" class="brand">
+                    <div class="brand-icon">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span class="brand-name">BunkBuffer</span>
+                            <span class="brand-badge">{{ summary.overall.target or 80 }}% Optimizer</span>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-muted); font-weight: 500;">
+                            {{ summary.college_name or 'College Attendance' }} &bull; {{ summary.student_name or 'Student' }}
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Profile Switcher Badge -->
+                <div style="position: relative; display: inline-block;">
+                    <button id="profileChipBtn" type="button" class="nav-btn btn-outline" onclick="toggleProfileMenu(event)" style="padding: 5px 12px; font-size: 12px; border-radius: 20px; display: flex; align-items: center; gap: 6px; background: rgba(188, 108, 37, 0.08); cursor: pointer;" title="Switch or create new student workspace">
+                        <i class="fa-solid fa-user-graduate" style="color: var(--accent-terracotta);"></i>
+                        <span><strong>{{ summary.student_name or 'New Student' }}</strong></span>
+                        {% if is_aarya %}
+                        <span style="background: var(--accent-terracotta); color: white; border-radius: 6px; font-size: 9px; padding: 1px 5px;">Primary</span>
+                        {% endif %}
+                        <i class="fa-solid fa-chevron-down" style="font-size: 10px; opacity: 0.6;"></i>
+                    </button>
+                    <div id="profileDropdown" class="hidden" style="position: absolute; top: calc(100% + 6px); left: 0; background: #FAF7F2; border: 1.5px solid var(--border-warm); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); min-width: 260px; z-index: 1000; padding: 8px 0;">
+                        <div style="padding: 6px 14px; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: flex; justify-content: space-between; align-items: center;">
+                            <span>Student Profiles</span>
+                            <span style="color: var(--accent-terracotta); font-size: 10px;">{{ (all_profiles or [])|length }} Active</span>
+                        </div>
+                        
+                        {% for p in (all_profiles or []) %}
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 14px; {% if p.is_active %}background: rgba(188, 108, 37, 0.12);{% endif %} transition: background 0.2s; cursor: pointer;" class="profile-item-row" onclick="handleProfileRowClick('{{ p.id }}', {{ 'true' if p.is_active else 'false' }}, event)">
+                            <div style="display: flex; align-items: center; gap: 8px; flex: 1; text-decoration: none; color: var(--text-main);">
+                                {% if p.id == 'aarya' %}
+                                <i class="fa-solid fa-star" style="color: #DDA15E;"></i>
+                                {% else %}
+                                <i class="fa-solid fa-user" style="color: var(--accent-terracotta);"></i>
+                                {% endif %}
+                                <div>
+                                    <div style="font-size: 13px; {% if p.is_active %}font-weight: 700;{% endif %}">{{ p.name }}</div>
+                                    <div style="font-size: 10.5px; color: var(--text-muted); font-weight: 400;">{{ p.percentage }}% attendance</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                {% if p.is_active %}
+                                <span style="color: var(--accent-terracotta); font-size: 11px; font-weight: 700;">✓ Active</span>
+                                {% endif %}
+                                {% if p.id != 'aarya' %}
+                                <button type="button" onclick="confirmDeleteProfile('{{ p.id }}', '{{ p.name }}', event)" style="border: none; background: transparent; padding: 4px 6px; cursor: pointer; color: #DC2626; border-radius: 6px; font-size: 13px;" title="Remove profile for {{ p.name }}">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <hr style="margin: 6px 0; border: none; border-top: 1px solid var(--border-warm);">
+                        <button type="button" onclick="openAddProfileModal(); closeProfileMenu();" style="width: 100%; text-align: left; background: none; border: none; padding: 8px 14px; font-size: 13px; cursor: pointer; color: var(--accent-terracotta); font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-user-plus"></i> + Add New Student Profile
+                        </button>
+                        <button type="button" onclick="openOnboardingModal(); closeProfileMenu();" style="width: 100%; text-align: left; background: none; border: none; padding: 8px 14px; font-size: 12px; cursor: pointer; color: var(--text-secondary); display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-sliders"></i> Edit Active Attendance / Timetable
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="nav-links">
+                <a href="{{ url_for('index') }}" class="nav-btn {% if request.path == '/' %}active{% endif %}">
+                    <i class="fa-solid fa-gauge-high"></i> Dashboard
+                </a>
+                <a href="{{ url_for('holidays') }}" class="nav-btn {% if request.path == '/holidays' %}active{% endif %}">
+                    <i class="fa-solid fa-calendar-check"></i> Leave & Holidays
+                </a>
+                <a href="{{ url_for('mentor') }}" class="nav-btn {% if request.path == '/mentor' %}active{% endif %}">
+                    <i class="fa-solid fa-graduation-cap"></i> AI Study Mentor
+                </a>
+                <button class="nav-btn btn-outline" onclick="openOnboardingModal()" title="Edit initial college attendance or timetable">
+                    <i class="fa-solid fa-sliders"></i> ERP Sync
+                </button>
+                <button class="nav-btn" onclick="openShareModal()" style="background: #25D366; color: white; border: none; font-weight: 600; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);" title="Share link on WhatsApp">
+                    <i class="fa-brands fa-whatsapp"></i> Share
+                </button>
+            </nav>
+        </header>
+
+        {% block content %}{% endblock %}
+
+        <footer style="margin-top: 50px; text-align: center; font-size: 13px; color: var(--text-muted); border-top: 1px solid var(--border-warm); padding-top: 20px;">
+            <p><strong>BunkBuffer</strong> &mdash; Crafted for B.Tech CSE Core Students &bull; 2D Matrix Timetable Engine</p>
+        </footer>
+    </div>
+
+    <!-- Onboarding / ERP Setup Modal -->
+    <div id="onboardingModal" class="modal-backdrop {% if is_onboarded %}hidden{% endif %}">
+        <div class="modal-content" style="max-width: 680px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="font-size: 22px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-graduation-cap" style="color: var(--accent-amber);"></i> 
+                    {% if is_onboarded %}Update Your Attendance & Timetable{% else %}👋 Welcome to BunkBuffer! Set Up Your Profile{% endif %}
+                </h3>
+                <button type="button" style="border: none; background: transparent; font-size: 18px; cursor: pointer; color: var(--text-muted);" onclick="closeOnboardingModal()">✕</button>
+            </div>
+            
+            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.5;">
+                {% if is_onboarded %}
+                Edit your student name, mandatory threshold, or sync updated ERP numbers.
+                {% else %}
+                Enter your details to create your personalized academic attendance optimizer. Each student gets their own independent buffer and safe bunk calculator!
+                {% endif %}
+            </p>
+
+            <!-- Quick Preset Helper -->
+            <div style="background: rgba(188, 108, 37, 0.07); border: 1.5px dashed var(--accent-amber); border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <div style="font-size: 13px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-bolt" style="color: var(--accent-amber);"></i> Quick Setup Presets:
+                    </div>
+                    <div style="font-size: 11.5px; color: var(--text-secondary);">Fill subjects & timetable instantly or start completely blank.</div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-outline" style="padding: 6px 14px; font-size: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; color: var(--accent-terracotta); background: white;" onclick="loadMitwpuPresetIntoForm()">
+                        ⚡ Load MIT-WPU Div 5 Schedule
+                    </button>
+                    <button type="button" class="btn-outline" style="padding: 6px 12px; font-size: 12px; border-radius: 8px; cursor: pointer; background: white;" onclick="clearOnboardingSubjects()">
+                        🧹 Clear (Blank)
+                    </button>
+                </div>
+            </div>
+
+            <form onsubmit="submitOnboarding(event)">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px;">
+                    <div class="form-group">
+                        <label>Student Name <span style="color: var(--accent-terracotta);">*</span></label>
+                        <input type="text" id="onboardStudentName" class="form-control" value="{% if is_onboarded %}{{ summary.student_name }}{% endif %}" placeholder="e.g. Rahul Sharma" required>
+                    </div>
+                    <div class="form-group">
+                        <label>College / Branch <span style="color: var(--accent-terracotta);">*</span></label>
+                        <input type="text" id="onboardCollegeName" class="form-control" value="{% if is_onboarded %}{{ summary.college_name }}{% endif %}" placeholder="e.g. MIT-WPU B.Tech CSE Core" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Mandatory Attendance Criteria (%)</label>
+                    <input type="number" id="onboardMinCriteria" class="form-control" value="{{ summary.overall.target or 80 }}" min="50" max="100">
+                    <span style="font-size: 11px; color: var(--text-muted);">Default is 80% (Safe bunk buffer will be calculated against this threshold).</span>
+                </div>
+
+                <div style="margin: 20px 0 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label style="font-weight: 700; font-size: 14px;">Subjects (Current Attended / Total Periods)</label>
+                        <button type="button" class="btn-outline" style="padding: 4px 12px; font-size: 12px; border-radius: 8px; cursor: pointer;" onclick="addSubjectRow()">+ Add Subject</button>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+                        💡 <strong>Weightage:</strong> Theory classes count as 1 period (1 hr). Practical labs & workshops count as 2 periods (2 hrs).
+                    </p>
+
+                    <div style="display: flex; gap: 10px; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; padding: 0 4px;">
+                        <span style="flex: 2.2;">Subject Name</span>
+                        <span style="flex: 1;">Attended</span>
+                        <span style="flex: 1;">Total</span>
+                        <span style="flex: 1.5;">Type (Duration)</span>
+                        <span style="width: 32px;"></span>
+                    </div>
+
+                    <div id="subjectsInputContainer">
+                        {% if summary.subjects %}
+                            {% for sub, info in summary.subjects.items() %}
+                            <div class="subject-form-row" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: center;">
+                                <input type="text" value="{{ sub }}" placeholder="Subject Name" class="form-control sub-name-input" style="flex: 2.2;" required>
+                                <input type="number" value="{{ info.attended }}" placeholder="Attended" class="form-control sub-att-input" style="flex: 1;" min="0" required>
+                                <input type="number" value="{{ info.total }}" placeholder="Total" class="form-control sub-tot-input" style="flex: 1;" min="1" required>
+                                <select class="form-control sub-type-input" style="flex: 1.5; font-size: 13px;">
+                                    <option value="theory" {% if not info.is_lab %}selected{% endif %}>📖 Theory (1 hr)</option>
+                                    <option value="lab" {% if info.is_lab %}selected{% endif %}>🧪 Practical (2 hrs)</option>
+                                </select>
+                                <button type="button" class="btn-outline" style="border-radius: 8px; padding: 8px 12px; cursor: pointer; color: #DC2626;" onclick="this.parentElement.remove()">✕</button>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <!-- Blank starter rows for a new student -->
+                            <div class="subject-form-row" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: center;">
+                                <input type="text" value="Mathematics / LADC" placeholder="Subject Name" class="form-control sub-name-input" style="flex: 2.2;" required>
+                                <input type="number" value="18" placeholder="Attended" class="form-control sub-att-input" style="flex: 1;" min="0" required>
+                                <input type="number" value="20" placeholder="Total" class="form-control sub-tot-input" style="flex: 1;" min="1" required>
+                                <select class="form-control sub-type-input" style="flex: 1.5; font-size: 13px;">
+                                    <option value="theory" selected>📖 Theory (1 hr)</option>
+                                    <option value="lab">🧪 Practical (2 hrs)</option>
+                                </select>
+                                <button type="button" class="btn-outline" style="border-radius: 8px; padding: 8px 12px; cursor: pointer; color: #DC2626;" onclick="this.parentElement.remove()">✕</button>
+                            </div>
+                            <div class="subject-form-row" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: center;">
+                                <input type="text" value="Python Programming" placeholder="Subject Name" class="form-control sub-name-input" style="flex: 2.2;" required>
+                                <input type="number" value="22" placeholder="Attended" class="form-control sub-att-input" style="flex: 1;" min="0" required>
+                                <input type="number" value="24" placeholder="Total" class="form-control sub-tot-input" style="flex: 1;" min="1" required>
+                                <select class="form-control sub-type-input" style="flex: 1.5; font-size: 13px;">
+                                    <option value="theory">📖 Theory (1 hr)</option>
+                                    <option value="lab" selected>🧪 Practical (2 hrs)</option>
+                                </select>
+                                <button type="button" class="btn-outline" style="border-radius: 8px; padding: 8px 12px; cursor: pointer; color: #DC2626;" onclick="this.parentElement.remove()">✕</button>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+                    {% if is_onboarded %}
+                    <button type="button" class="nav-btn btn-outline" onclick="closeOnboardingModal()">Cancel</button>
+                    {% endif %}
+                    <button type="submit" class="btn-primary" style="padding: 10px 24px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-rocket"></i> Launch My BunkBuffer Dashboard
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Share on WhatsApp Modal -->
+    <div id="shareModal" class="modal-backdrop hidden">
+        <div class="modal-content" style="max-width: 520px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 20px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-brands fa-whatsapp" style="color: #25D366; font-size: 24px;"></i> 
+                    Share BunkBuffer Link
+                </h3>
+                <button type="button" class="btn-outline" style="border: none; font-size: 18px; cursor: pointer; color: var(--text-muted);" onclick="closeShareModal()">✕</button>
+            </div>
+            <p style="font-size: 14px; color: var(--text-muted); line-height: 1.5; margin-bottom: 20px;">
+                Share this link with your friends on WhatsApp so they can open and test your BunkBuffer app directly on their phones or laptops:
+            </p>
+
+            <div style="background: var(--bg-card); border: 1.5px solid var(--border-warm); border-radius: 12px; padding: 16px; margin-bottom: 16px;">
+                <label style="display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent-terracotta); margin-bottom: 6px;">
+                    🌐 Public Link (Works anywhere on Mobile Data / 5G / Wi-Fi):
+                </label>
+                <div style="display: flex; gap: 8px;">
+                    <input id="sharePublicInput" type="text" readonly value="https://assumes-keyboards-subsequent-flights.trycloudflare.com" style="flex: 1; padding: 10px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid var(--border-warm); background: #FAF7F2; color: var(--text-main);">
+                    <button class="nav-btn btn-outline" onclick="copyShareLink('sharePublicInput')" title="Copy link to clipboard">
+                        <i class="fa-regular fa-copy"></i> Copy
+                    </button>
+                </div>
+            </div>
+
+            <div style="background: var(--bg-card); border: 1.5px dashed var(--border-warm); border-radius: 12px; padding: 14px; margin-bottom: 24px;">
+                <label style="display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">
+                    📶 Same Wi-Fi Link (Hostel / Campus network):
+                </label>
+                <div style="display: flex; gap: 8px;">
+                    <input id="shareLanInput" type="text" readonly value="http://192.168.1.3:5000" style="flex: 1; padding: 8px 12px; font-size: 12px; border-radius: 8px; border: 1px solid var(--border-warm); background: #FAF7F2; color: var(--text-muted);">
+                    <button class="nav-btn btn-outline" style="padding: 6px 12px; font-size: 12px;" onclick="copyShareLink('shareLanInput')">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                <button type="button" class="nav-btn btn-outline" onclick="closeShareModal()">Close</button>
+                <button type="button" class="btn-primary" onclick="launchWhatsAppDirect()" style="background: #25D366; border-color: #25D366; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-brands fa-whatsapp"></i> Open in WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add New Student Profile Modal -->
+    <div id="addProfileModal" class="modal-backdrop hidden">
+        <div class="modal-content" style="max-width: 560px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h3 style="font-size: 20px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-user-plus" style="color: var(--accent-terracotta);"></i> 
+                    Add New Student Profile
+                </h3>
+                <button type="button" class="btn-outline" style="border: none; font-size: 18px; cursor: pointer; color: var(--text-muted);" onclick="closeAddProfileModal()">✕</button>
+            </div>
+            
+            <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 20px;">
+                Create an independent workspace for a friend or classmate (e.g. <strong>Aadi</strong>). Each student tracks their own attendance, safe bunks, and timetable without overwriting anyone else's data!
+            </p>
+
+            <form onsubmit="submitNewProfile(event)">
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label>Student Name <span style="color: var(--accent-terracotta);">*</span></label>
+                    <input type="text" id="newProfileName" class="form-control" placeholder="e.g. Aadi" required autofocus>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label>College / Branch</label>
+                    <input type="text" id="newProfileCollege" class="form-control" value="MIT-WPU (B.Tech CSE Core - Div 5)" placeholder="e.g. MIT-WPU B.Tech CSE Core">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 18px;">
+                    <label>Mandatory Attendance Target (%)</label>
+                    <input type="number" id="newProfileCriteria" class="form-control" value="80" min="50" max="100">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label style="margin-bottom: 10px; display: block; font-weight: 700;">Choose Timetable Setup:</label>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <label style="display: flex; align-items: flex-start; gap: 12px; background: white; border: 1.5px solid var(--accent-terracotta); padding: 12px 14px; border-radius: 10px; cursor: pointer;">
+                            <input type="radio" name="timetableSource" value="aarya" checked style="margin-top: 3px;">
+                            <div>
+                                <div style="font-weight: 700; font-size: 13.5px; color: var(--text-main);">
+                                    ⚡ Use MIT-WPU Div 5 Timetable (Official)
+                                </div>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                                    Shares the same classes (Python Lab, EC Practical, EM Practical, Yoga, etc.), 2-hour practical weights, and Friday 12:45 finish. Starts with clean attendance to enter their own classes.
+                                </div>
+                            </div>
+                        </label>
+
+                        <label style="display: flex; align-items: flex-start; gap: 12px; background: white; border: 1.5px solid var(--border-warm); padding: 12px 14px; border-radius: 10px; cursor: pointer;">
+                            <input type="radio" name="timetableSource" value="blank" style="margin-top: 3px;">
+                            <div>
+                                <div style="font-weight: 700; font-size: 13.5px; color: var(--text-main);">
+                                    ✏️ Create Custom / Blank Timetable
+                                </div>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                                    For students from another division or college. Allows setting completely custom subjects, periods, and day timings from scratch.
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                    <button type="button" class="nav-btn btn-outline" onclick="closeAddProfileModal()">Cancel</button>
+                    <button type="submit" class="btn-primary" style="padding: 10px 22px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-check"></i> Create & Switch to Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Interactive JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}?v=20260920c"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Leave & Holiday History | BunkBuffer{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+    <div>
+        <h1 style="font-size: 26px; font-weight: 700; color: var(--text-main);">
+            <i class="fa-solid fa-calendar-days" style="color: var(--accent-terracotta);"></i> Leave & Holiday Log
+        </h1>
+        <p style="font-size: 14.5px; color: var(--text-secondary);">
+            Track which weeks and months you took off, why you missed class, and the classes affected.
+        </p>
+    </div>
+
+    <button type="button" class="btn-primary" onclick="openHolidayModal()">
+        <i class="fa-solid fa-plus"></i> Record New Leave / Holiday
+    </button>
+</div>
+
+<!-- Quick Stats on Absences -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 30px;">
+    <div class="stat-pill">
+        <span class="label">Total Days Logged</span>
+        <span class="value">{{ holidays|length }} Days</span>
+    </div>
+    <div class="stat-pill">
+        <span class="label">Months Tracked</span>
+        <span class="value">{{ by_month.keys()|length }} Months</span>
+    </div>
+    <div class="stat-pill safe-pill">
+        <span class="label">Overall Attendance</span>
+        <span class="value">{{ summary.overall.percentage }}%</span>
+    </div>
+</div>
+
+<!-- Grouped by Month View -->
+{% if by_month %}
+    {% for month_name, items in by_month.items() %}
+    <div class="holiday-month-group">
+        <div class="month-heading">
+            <i class="fa-regular fa-folder-open"></i> {{ month_name }} 
+            <span style="font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-left: 8px;">
+                ({{ items|length }} {{ 'entry' if items|length == 1 else 'entries' }})
+            </span>
+        </div>
+
+        <div class="holidays-list-grid">
+            {% for item in items %}
+            <div class="holiday-card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div class="holiday-date">
+                        <i class="fa-regular fa-clock"></i> {{ item.date }} ({{ item.day }})
+                    </div>
+                    <span style="font-size: 11px; font-weight: 700; background: var(--accent-terracotta-soft); color: var(--accent-terracotta); padding: 2px 8px; border-radius: var(--radius-pill);">
+                        {{ item.type }}
+                    </span>
+                </div>
+
+                <div class="holiday-type">
+                    {{ item.reason }}
+                </div>
+
+                {% if item.classes_missed %}
+                <div style="margin-top: 10px; font-size: 12.5px; color: var(--text-secondary);">
+                    <strong>Missed Classes:</strong>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
+                        {% for sub in item.classes_missed %}
+                        <span style="background: #F2ECE4; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600;">
+                            {{ sub }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="warm-card" style="text-align: center; padding: 40px;">
+        <i class="fa-regular fa-face-smile" style="font-size: 36px; color: var(--status-safe); margin-bottom: 12px;"></i>
+        <h3>No leaves or holidays logged yet!</h3>
+        <p style="color: var(--text-secondary); font-size: 14px; margin-top: 6px;">
+            Whenever you skip a day or college declares a holiday, log it here to see your monthly pattern.
+        </p>
+    </div>
+{% endif %}
+
+<!-- Add Holiday Modal -->
+<div id="holidayModal" class="modal-backdrop hidden">
+    <div class="modal-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="font-size: 18px; font-weight: 700; color: var(--text-main);">
+                <i class="fa-solid fa-calendar-plus" style="color: var(--accent-amber);"></i> Record Past Absence / Holiday
+            </h3>
+            <button type="button" style="border: none; background: transparent; font-size: 18px; cursor: pointer; color: var(--text-muted);" onclick="closeHolidayModal()">✕</button>
+        </div>
+
+        <form id="addHolidayForm" onsubmit="submitHoliday(event)">
+            <div class="form-group">
+                <label>Date of Absence</label>
+                <input type="date" id="holidayDate" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label>Category / Type</label>
+                <select id="holidayType" class="form-control">
+                    <option value="College Holiday">Institutional / Festival Holiday</option>
+                    <option value="Mass Bunk">Class Mass Bunk</option>
+                    <option value="Exam Prep Leave">Exam Preparation Leave</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Reason / Description</label>
+                <input type="text" id="holidayReason" class="form-control" placeholder="e.g. Severe headache, Cousin's wedding, etc." required>
+            </div>
+
+            <div class="form-group">
+                <label>Classes Missed (Comma separated)</label>
+                <input type="text" id="holidayMissedClasses" class="form-control" placeholder="e.g. Mathematics, Physics, Python Lab">
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button type="button" class="nav-btn btn-outline" onclick="closeHolidayModal()">Cancel</button>
+                <button type="submit" class="btn-primary">Save to History</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openHolidayModal() {
+    document.getElementById("holidayModal").classList.remove("hidden");
+    // Set default date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById("holidayDate").value = today;
+}
+
+function closeHolidayModal() {
+    document.getElementById("holidayModal").classList.add("hidden");
+}
+
+async function submitHoliday(e) {
+    e.preventDefault();
+    const dateVal = document.getElementById("holidayDate").value;
+    const typeVal = document.getElementById("holidayType").value;
+    const reasonVal = document.getElementById("holidayReason").value;
+    const missedStr = document.getElementById("holidayMissedClasses").value;
+    const missedArr = missedStr.split(',').map(s => s.trim()).filter(Boolean);
+
+    try {
+        const res = await fetch("/api/log-holiday", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                date: dateVal,
+                type: typeVal,
+                reason: reasonVal,
+                classes_missed: missedArr
+            })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+            closeHolidayModal();
+            window.location.reload();
+        }
+    } catch (err) {
+        alert("Failed to log holiday");
+    }
+}
+</script>
+{% endblock %}

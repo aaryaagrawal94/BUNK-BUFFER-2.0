@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}AI Study Mentor | BunkBuffer{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <h1 style="font-size: 26px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 10px;">
+        <i class="fa-solid fa-brain" style="color: var(--accent-amber);"></i> BufferAI &mdash; Study Mentor
+    </h1>
+    <p style="font-size: 14.5px; color: var(--text-secondary);">
+        Your 24/7 engineering companion. Ask academic doubts, coding questions (Python, Java, 2D arrays), or exam prep strategies.
+    </p>
+</div>
+
+<!-- Suggested Quick Prompts -->
+<div style="margin-bottom: 18px; display: flex; gap: 8px; flex-wrap: wrap;">
+    <span style="font-size: 13px; font-weight: 700; color: var(--text-muted); display: flex; align-items: center; gap: 4px;">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Try asking:
+    </span>
+    <button type="button" class="nav-btn btn-outline" style="font-size: 12.5px; padding: 5px 12px;" onclick="askSuggestedQuery('Explain 2D arrays in Python & Java with code examples')">
+        2D Arrays in Python & Java
+    </button>
+    <button type="button" class="nav-btn btn-outline" style="font-size: 12.5px; padding: 5px 12px;" onclick="askSuggestedQuery('How to solve pattern printing problems in Python?')">
+        Pattern Printing Guide
+    </button>
+    <button type="button" class="nav-btn btn-outline" style="font-size: 12.5px; padding: 5px 12px;" onclick="askSuggestedQuery('What is the difference between List and Tuple in Python?')">
+        Lists vs Tuples
+    </button>
+    <button type="button" class="nav-btn btn-outline" style="font-size: 12.5px; padding: 5px 12px;" onclick="askSuggestedQuery('High string manipulation techniques in Python')">
+        String Manipulation Tricks
+    </button>
+    <button type="button" class="nav-btn btn-outline" style="font-size: 12.5px; padding: 5px 12px;" onclick="askSuggestedQuery('Give me an 80/20 exam preparation strategy for engineering')">
+        80/20 Exam Strategy
+    </button>
+    <button type="button" class="nav-btn btn-outline" style="font-size: 12.5px; padding: 5px 12px;" onclick="askSuggestedQuery('How does the 80% attendance formula work mathematically?')">
+        80% Attendance Formula
+    </button>
+</div>
+
+<!-- Chat Container -->
+<div class="ai-mentor-container">
+    <div class="ai-chat-history" id="aiChatHistory">
+        <div class="chat-bubble ai">
+            <h4 style="margin: 0 0 6px 0; font-size: 16px; font-weight: 700; color: var(--accent-terracotta);">
+                👋 Hello {{ summary.student_name }}!
+            </h4>
+            <p>
+                I'm your <strong>BufferAI Study Mentor</strong>. You can ask me:
+            </p>
+            <ul style="margin: 8px 0 8px 20px; font-size: 13.5px; line-height: 1.6;">
+                <li>How to write algorithms using <strong>2D arrays, matrices, and pattern printing</strong></li>
+                <li>Python dictionary methods, string slicing, and palindrome checks</li>
+                <li>How to plan your revision before semester exams using the 80/20 rule</li>
+                <li>How to maintain your attendance safety margin</li>
+            </ul>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">
+                Click any of the suggested topic buttons above or type your question below!
+            </p>
+        </div>
+    </div>
+
+    <div class="chat-input-bar">
+        <input type="text" id="aiChatInput" placeholder="Ask any question about studies, coding, or exams (e.g. 'How do 2D arrays work?')..." autocomplete="off">
+        <button type="button" id="aiSendBtn" class="btn-primary" style="padding: 12px 20px;">
+            <i class="fa-solid fa-arrow-up"></i> Send
+        </button>
+    </div>
+</div>
+{% endblock %}
